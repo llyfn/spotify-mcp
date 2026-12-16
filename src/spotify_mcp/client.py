@@ -100,7 +100,7 @@ class SpotifyClient:
                     # Shared account-wide quota won't recover within our retry window.
                     raise SpotifyAPIError(
                         429,
-                        "Quota exceeded. Development-mode quota is shared by every Client ID "
+                        "Quota exceeded. Personal-tier quota is shared by every Client ID "
                         f"on the developer account (retry after {retry_after}s)",
                         retry_after=retry_after,
                     )

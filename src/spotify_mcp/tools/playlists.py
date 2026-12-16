@@ -45,9 +45,9 @@ def register(mcp: FastMCP, client: SpotifyClient) -> None:
             f"Description: {data.get('description', 'N/A')}",
             f"Public: {data.get('public')}",
         ]
-        # Spotify returns `items` only for playlists the user owns or collaborates on.
+        # Spotify omits `items` for its own editorial playlists and any the user can't access.
         if items_paged is None:
-            lines.append("Items: not available for playlists you don't own or collaborate on")
+            lines.append("Items: not available for this playlist")
         else:
             lines.append(f"Total Tracks: {total}")
         lines.append(f"URL: {data.get('external_urls', {}).get('spotify', 'N/A')}")

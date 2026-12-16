@@ -188,6 +188,7 @@ async def test_429_quota_exceeded_explains_shared_quota(
     assert exc_info.value.status_code == 429
     assert "quota exceeded" in exc_info.value.message.lower()
     assert "developer account" in exc_info.value.message
+    assert "Personal-tier" in exc_info.value.message
     # Fails fast: no retry/backoff for a quota error, unlike ordinary 429s.
     assert route.call_count == 1
     assert sleeps == []

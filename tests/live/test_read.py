@@ -21,6 +21,11 @@ async def test_catalog_lookups(live: Live) -> None:
     assert "Albums (showing" in await live.call("get_artist_albums", artist_id=artist_id)
 
 
+async def test_search_best_match(live: Live) -> None:
+    found = await live.call("search", query="Nils Frahm", types="track,artist", best_match=True)
+    assert found.startswith("Best match (")
+
+
 async def test_shows_and_episodes(live: Live) -> None:
     found = await live.call("search", query="history podcast", types="show,episode")
     show_id = first_id(found, "Shows (")

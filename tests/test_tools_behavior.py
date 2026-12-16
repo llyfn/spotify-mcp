@@ -295,11 +295,15 @@ async def test_get_playlist_reads_items_not_deprecated_tracks() -> None:
 async def test_get_playlist_without_items_says_items_unavailable() -> None:
     mcp = FastMCP("test")
     client = StubClient(
-        responses={("GET", "/playlists/PL"): {"name": "Theirs", "owner": {"display_name": "Bob"}}}
+        responses={
+            ("GET", "/playlists/PL"): {"name": "Editorial", "owner": {"display_name": "Spotify"}}
+        }
     )
     register_all_tools(mcp, client)  # type: ignore[arg-type]
     text = flatten(await mcp.call_tool("get_playlist", {"playlist_id": "PL"}))
     assert "Items: not available" in text
+    # Non-owned playlists expose their items, so ownership isn't the reason.
+    assert "don't own" not in text
     assert "Total Tracks" not in text
 
 

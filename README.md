@@ -115,13 +115,13 @@ Then point your client at the local checkout instead of `uvx`:
 
 ## Spotify API notes
 
-Development-mode Spotify apps have these restrictions (see the
-[February 2026 migration guide](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide)):
+Personal-tier Spotify apps (formerly Development Mode) have these restrictions (see the
+[February 2026 migration guide](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide)
+and the [December 2026 changelog](https://developer.spotify.com/documentation/web-api/references/changes/december-2026)):
 
 - The app owner needs an active Spotify Premium subscription.
 - API quota is shared by all Client IDs on the developer account. When it runs out, tools report `Quota exceeded`.
 - Search returns at most 10 results per type.
-- Full playlist contents are only returned for playlists you own or collaborate on.
 
 ## Authentication
 

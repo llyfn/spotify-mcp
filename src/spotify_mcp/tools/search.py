@@ -16,6 +16,7 @@ def register(mcp: FastMCP, client: SpotifyClient) -> None:
         limit: int = 10,
         offset: int = 0,
         market: str | None = None,
+        best_match: bool = False,
     ) -> str:
         """Search for tracks, albums, artists, playlists, shows, episodes, or audiobooks on Spotify.
 
@@ -26,6 +27,7 @@ def register(mcp: FastMCP, client: SpotifyClient) -> None:
             limit: Maximum results per type (1-10, default 10).
             offset: Index of first result to return (default 0).
             market: ISO 3166-1 alpha-2 country code to filter results.
+            best_match: Also return the one best match across all requested types (default false).
         """
         params: dict = {
             "q": query,
@@ -35,9 +37,18 @@ def register(mcp: FastMCP, client: SpotifyClient) -> None:
         }
         if market:
             params["market"] = market
+        if best_match:
+            params["best_match"] = True
         data = await client.get("/search", params=params)
 
         sections = []
+
+        best_items = [i for i in (data.get("best_match") or {}).get("items", []) if i]
+        if best_items:
+            b = best_items[0]
+            names = ", ".join(c["name"] for c in b.get("artists") or b.get("authors") or [])
+            by = f" by {names}" if names else ""
+            sections.append(f"Best match ({b.get('type')}): {b['name']}{by} (ID: {b['id']})")
 
         if "tracks" in data:
             track_items = [i for i in data["tracks"].get("items", []) if i]

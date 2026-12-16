@@ -119,6 +119,68 @@ async def test_search_tool_passes_market() -> None:
     assert params is not None and params.get("market") == "US"
 
 
+async def test_search_tool_sends_best_match_only_when_requested() -> None:
+    mcp = FastMCP("test")
+    client = StubClient()
+    register_all_tools(mcp, client)  # type: ignore[arg-type]
+    await mcp.call_tool("search", {"query": "x"})
+    await mcp.call_tool("search", {"query": "x", "best_match": True})
+    _, _, default_params, _ = client.calls[0]
+    _, _, best_params, _ = client.calls[1]
+    assert default_params is not None and "best_match" not in default_params
+    assert best_params is not None and best_params.get("best_match") is True
+
+
+async def test_search_tool_lists_best_match_before_per_type_results() -> None:
+    mcp = FastMCP("test")
+    client = StubClient(
+        responses={
+            ("GET", "/search"): {
+                "best_match": {
+                    "items": [
+                        {"type": "artist", "id": "ar1", "name": "Nils Frahm"},
+                    ]
+                },
+                "tracks": {
+                    "total": 1,
+                    "items": [{"id": "t1", "name": "Says", "artists": [{"name": "Nils Frahm"}]}],
+                },
+            }
+        }
+    )
+    register_all_tools(mcp, client)  # type: ignore[arg-type]
+    text = flatten(
+        await mcp.call_tool(
+            "search", {"query": "nils frahm", "types": "track,artist", "best_match": True}
+        )
+    )
+    assert text.startswith("Best match (artist): Nils Frahm (ID: ar1)")
+    assert "Says by Nils Frahm (ID: t1)" in text
+
+
+async def test_search_tool_best_match_names_track_artists() -> None:
+    mcp = FastMCP("test")
+    client = StubClient(
+        responses={
+            ("GET", "/search"): {
+                "best_match": {
+                    "items": [
+                        {
+                            "type": "track",
+                            "id": "t1",
+                            "name": "Says",
+                            "artists": [{"name": "Nils Frahm"}],
+                        }
+                    ]
+                },
+            }
+        }
+    )
+    register_all_tools(mcp, client)  # type: ignore[arg-type]
+    text = flatten(await mcp.call_tool("search", {"query": "says", "best_match": True}))
+    assert "Best match (track): Says by Nils Frahm (ID: t1)" in text
+
+
 async def test_search_tool_no_results() -> None:
     mcp = FastMCP("test")
     client = StubClient(responses={("GET", "/search"): {"tracks": {"total": 0, "items": []}}})
